@@ -18,7 +18,11 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "sovm", "Catalog")
+dbutils.widgets.removeAll()
+
+# COMMAND ----------
+
+dbutils.widgets.text("catalog", "workspace", "Catalog")
 dbutils.widgets.dropdown("force", "false", ["false", "true"], "Re-download")
 
 CATALOG = dbutils.widgets.get("catalog").strip()

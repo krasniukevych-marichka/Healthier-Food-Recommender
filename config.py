@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # config
 # MAGIC
@@ -22,7 +26,7 @@ from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
 # ---------- Шляхи ----------
-CATALOG  = "sovm"
+CATALOG  = "workspace"
 RAW_PATH = f"/Volumes/{CATALOG}/bronze/raw"
 RAW_FULL = f"{RAW_PATH}/full/food.parquet"
 RAW_DELTA_DIR = f"{RAW_PATH}/delta"

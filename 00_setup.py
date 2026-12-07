@@ -16,7 +16,11 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "sovm", "Catalog")
+dbutils.widgets.removeAll()
+
+# COMMAND ----------
+
+dbutils.widgets.text("catalog", "workspace", "Catalog")
 CATALOG = dbutils.widgets.get("catalog").strip()
 print(f"Catalog: {CATALOG}")
 
