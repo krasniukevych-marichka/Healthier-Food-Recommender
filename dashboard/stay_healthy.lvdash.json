@@ -1,0 +1,2437 @@
+{
+  "datasets": [
+    {
+      "name": "cat_kpi",
+      "displayName": "Категорії: підсумок",
+      "queryLines": [
+        "SELECT SUM(n_products) AS n_products,\n",
+        "       SUM(n_products * share_ab) / SUM(n_products) AS share_ab,\n",
+        "       SUM(n_products * share_de) / SUM(n_products) AS share_de,\n",
+        "       SUM(n_products * share_de * share_de_with_ab_alt)\n",
+        "         / SUM(n_products * share_de) AS share_de_with_ab_alt\n",
+        "FROM workspace.gold.category_stats"
+      ]
+    },
+    {
+      "name": "cat",
+      "displayName": "Категорії",
+      "queryLines": [
+        "SELECT CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category, n_products, share_ab, share_de,\n",
+        "       share_has_better_alt, share_de_with_ab_alt,\n",
+        "       sugars_p50, sugars_iqr, salt_p50, salt_iqr, sat_fat_p50, sat_fat_iqr\n",
+        "FROM workspace.gold.category_stats"
+      ]
+    },
+    {
+      "name": "cat_ns",
+      "displayName": "Категорії: Nutri-Score",
+      "queryLines": [
+        "SELECT category, grade, share\n",
+        "FROM (SELECT CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category, share_a, share_b, share_c, share_d, share_e\n",
+        "      FROM workspace.gold.category_stats)\n",
+        "LATERAL VIEW stack(5, 'A', share_a, 'B', share_b, 'C', share_c,\n",
+        "                      'D', share_d, 'E', share_e) s AS grade, share"
+      ]
+    },
+    {
+      "name": "cat_nutr",
+      "displayName": "Категорії: нутрієнти",
+      "queryLines": [
+        "SELECT category, nutrient, stat, value\n",
+        "FROM (SELECT CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category, * FROM workspace.gold.category_stats)\n",
+        "LATERAL VIEW stack(12,\n",
+        "    'Цукор', '1) p10', sugars_p10, 'Цукор', '2) медіана', sugars_p50, 'Цукор', '3) p90', sugars_p90,\n",
+        "    'Сіль', '1) p10', salt_p10, 'Сіль', '2) медіана', salt_p50, 'Сіль', '3) p90', salt_p90,\n",
+        "    'Жир', '1) p10', fat_p10, 'Жир', '2) медіана', fat_p50, 'Жир', '3) p90', fat_p90,\n",
+        "    'Насичені жири', '1) p10', sat_fat_p10, 'Насичені жири', '2) медіана', sat_fat_p50,\n",
+        "    'Насичені жири', '3) p90', sat_fat_p90) s AS nutrient, stat, value"
+      ]
+    },
+    {
+      "name": "cell",
+      "displayName": "Група × країна",
+      "queryLines": [
+        "SELECT CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category, CASE country WHEN 'France' THEN 'Франція' WHEN 'Germany' THEN 'Німеччина' WHEN 'Spain' THEN 'Іспанія' WHEN 'Italy' THEN 'Італія' WHEN 'United Kingdom' THEN 'Велика Британія' WHEN 'Belgium' THEN 'Бельгія' WHEN 'Switzerland' THEN 'Швейцарія' WHEN 'Netherlands' THEN 'Нідерланди' ELSE country END AS country, n_products,\n",
+        "       sugars_p50, salt_p50, sat_fat_p50, share_ab, share_de, share_de_with_ab_alt\n",
+        "FROM workspace.gold.category_country_stats"
+      ]
+    },
+    {
+      "name": "country_ns",
+      "displayName": "Країни: A/B і D/E",
+      "queryLines": [
+        "SELECT country, grade_group, share\n",
+        "FROM (SELECT CASE country WHEN 'France' THEN 'Франція' WHEN 'Germany' THEN 'Німеччина' WHEN 'Spain' THEN 'Іспанія' WHEN 'Italy' THEN 'Італія' WHEN 'United Kingdom' THEN 'Велика Британія' WHEN 'Belgium' THEN 'Бельгія' WHEN 'Switzerland' THEN 'Швейцарія' WHEN 'Netherlands' THEN 'Нідерланди' ELSE country END AS country,\n",
+        "             AVG(share_ab) AS ab, AVG(share_de) AS de\n",
+        "      FROM workspace.gold.category_country_stats GROUP BY country)\n",
+        "LATERAL VIEW stack(2, 'A або B', ab, 'D або E', de) s AS grade_group, share"
+      ]
+    },
+    {
+      "name": "country_alt",
+      "displayName": "Країни: наявність заміни",
+      "queryLines": [
+        "SELECT CASE country WHEN 'France' THEN 'Франція' WHEN 'Germany' THEN 'Німеччина' WHEN 'Spain' THEN 'Іспанія' WHEN 'Italy' THEN 'Італія' WHEN 'United Kingdom' THEN 'Велика Британія' WHEN 'Belgium' THEN 'Бельгія' WHEN 'Switzerland' THEN 'Швейцарія' WHEN 'Netherlands' THEN 'Нідерланди' ELSE country END AS country, SUM(n_products) AS n_products,\n",
+        "       SUM(n_products * share_de * share_de_with_ab_alt)\n",
+        "         / SUM(n_products * share_de) AS share_de_with_ab_alt\n",
+        "FROM workspace.gold.category_country_stats GROUP BY country"
+      ]
+    },
+    {
+      "name": "tests",
+      "displayName": "Країни: статистичні тести",
+      "queryLines": [
+        "SELECT CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category, n, cramers_v, epsilon2_sugar,\n",
+        "       chi2_p_adj, kruskal_sugar_p_adj, effect\n",
+        "FROM workspace.gold.analysis_country_tests"
+      ]
+    },
+    {
+      "name": "rec_kpi",
+      "displayName": "Рекомендатор: підсумок",
+      "queryLines": [
+        "SELECT (SELECT COUNT(*) FROM workspace.gold.product_recommendations) AS n_recommendations,\n",
+        "       COUNT(*) AS n_sources,\n",
+        "       COUNT(*) / (SELECT COUNT(*) FROM workspace.gold.product_features) AS coverage_catalog,\n",
+        "       AVG(CASE WHEN improvement_reason = 'better_nutriscore' THEN 1 ELSE 0 END)\n",
+        "         AS share_better_nutriscore,\n",
+        "       AVG(nutriscore_gain) AS mean_nutriscore_gain\n",
+        "FROM (SELECT * FROM workspace.gold.product_recommendations WHERE rank = 1)"
+      ]
+    },
+    {
+      "name": "rec_cat",
+      "displayName": "Рекомендатор: покриття по групах",
+      "queryLines": [
+        "SELECT CASE p.analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE p.analysis_category END AS category, COUNT(*) AS n_products,\n",
+        "       COUNT(t.source_code) / COUNT(*) AS coverage\n",
+        "FROM workspace.gold.product_features p\n",
+        "LEFT JOIN (SELECT * FROM workspace.gold.product_recommendations WHERE rank = 1) t ON t.country = p.country AND t.source_code = p.code\n",
+        "GROUP BY p.analysis_category"
+      ]
+    },
+    {
+      "name": "rec_transition",
+      "displayName": "Рекомендатор: Nutri-Score до/після",
+      "queryLines": [
+        "SELECT source_nutriscore, recommended_nutriscore, COUNT(*) AS n\n",
+        "FROM (SELECT * FROM workspace.gold.product_recommendations WHERE rank = 1) GROUP BY source_nutriscore, recommended_nutriscore"
+      ]
+    },
+    {
+      "name": "rec_reason",
+      "displayName": "Рекомендатор: причина",
+      "queryLines": [
+        "SELECT CASE improvement_reason\n",
+        "         WHEN 'better_nutriscore' THEN 'Кращий Nutri-Score'\n",
+        "         ELSE 'Той самий Nutri-Score, нижча NOVA' END AS reason,\n",
+        "       COUNT(*) AS n\n",
+        "FROM (SELECT * FROM workspace.gold.product_recommendations WHERE rank = 1) GROUP BY improvement_reason"
+      ]
+    },
+    {
+      "name": "rec_examples",
+      "displayName": "Рекомендатор: приклади",
+      "queryLines": [
+        "SELECT CASE country WHEN 'France' THEN 'Франція' WHEN 'Germany' THEN 'Німеччина' WHEN 'Spain' THEN 'Іспанія' WHEN 'Italy' THEN 'Італія' WHEN 'United Kingdom' THEN 'Велика Британія' WHEN 'Belgium' THEN 'Бельгія' WHEN 'Switzerland' THEN 'Швейцарія' WHEN 'Netherlands' THEN 'Нідерланди' ELSE country END AS country, CASE analysis_category WHEN 'yogurts' THEN 'Йогурти' WHEN 'ice_creams' THEN 'Морозиво й сорбети' WHEN 'dairy_desserts' THEN 'Молочні десерти' WHEN 'plant_based_milks' THEN 'Рослинне молоко' WHEN 'breakfast_cereals' THEN 'Сухі сніданки' WHEN 'biscuits' THEN 'Печиво' WHEN 'cakes' THEN 'Тістечка й торти' WHEN 'pastries' THEN 'Випічка' WHEN 'chocolates' THEN 'Шоколад' WHEN 'bars' THEN 'Батончики' WHEN 'confectionery' THEN 'Цукерки' WHEN 'crisps' THEN 'Чипси' WHEN 'crackers' THEN 'Крекери' WHEN 'sweet_spreads' THEN 'Солодкі пасти' WHEN 'juices' THEN 'Соки й нектари' WHEN 'soft_drinks' THEN 'Солодкі напої' WHEN 'cheeses' THEN 'Сири' WHEN 'breads' THEN 'Хліб' WHEN 'prepared_meats' THEN 'Мʼясні вироби' WHEN 'meat_analogues' THEN 'Рослинні аналоги мʼяса' WHEN 'salted_spreads' THEN 'Солоні пасти' WHEN 'pastas' THEN 'Макарони' WHEN 'pizzas' THEN 'Піца' WHEN 'soups' THEN 'Супи' WHEN 'prepared_salads' THEN 'Готові салати' WHEN 'sauces' THEN 'Соуси' WHEN 'ready_meals' THEN 'Готові страви' ELSE analysis_category END AS category,\n",
+        "       source_name, source_brand, source_nutriscore, source_sugars_100g,\n",
+        "       recommended_name, recommended_brand, recommended_nutriscore,\n",
+        "       recommended_sugars_100g, ROUND(cosine_similarity, 3) AS cosine_similarity\n",
+        "FROM (SELECT * FROM workspace.gold.product_recommendations WHERE rank = 1)\n",
+        "WHERE nutriscore_gain >= 2 AND cosine_similarity >= 0.9"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "categories",
+      "displayName": "Категорії",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "text_01",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Наскільки різняться продукти всередині однієї групи?",
+                "27 груп упакованих продуктів у 8 країнах Європи, Open Food Facts. Кожен продукт враховано один раз."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_02",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(n_products)",
+                      "expression": "SUM(`n_products`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(n_products)",
+                  "displayName": "Продуктів у вибірці"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Продуктів у вибірці"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_03",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(share_de)",
+                      "expression": "SUM(`share_de`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(share_de)",
+                  "displayName": "Частка Nutri-Score D або E",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Частка Nutri-Score D або E"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_04",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(share_de_with_ab_alt)",
+                      "expression": "SUM(`share_de_with_ab_alt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(share_de_with_ab_alt)",
+                  "displayName": "D/E продуктів, для яких є заміна A/B",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "D/E продуктів, для яких є заміна A/B",
+                "showDescription": true,
+                "description": "Та сама країна і вузька категорія"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_05",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat_ns",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(share)",
+                      "expression": "SUM(`share`)"
+                    },
+                    {
+                      "name": "grade",
+                      "expression": "`grade`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(share)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Частка продуктів",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Група"
+                },
+                "color": {
+                  "fieldName": "grade",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "A",
+                        "color": "#038141"
+                      },
+                      {
+                        "value": "B",
+                        "color": "#85BB2F"
+                      },
+                      {
+                        "value": "C",
+                        "color": "#FECB02"
+                      },
+                      {
+                        "value": "D",
+                        "color": "#EE8100"
+                      },
+                      {
+                        "value": "E",
+                        "color": "#E63E11"
+                      }
+                    ]
+                  },
+                  "displayName": "Nutri-Score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Розподіл Nutri-Score по групах"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 12
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_06",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(share_de_with_ab_alt)",
+                      "expression": "SUM(`share_de_with_ab_alt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(share_de_with_ab_alt)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Частка D/E продуктів із заміною",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Група"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Як часто для продукту D/E є заміна з A або B",
+                "showDescription": true,
+                "description": "Та сама країна і вузька категорія Open Food Facts"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 12
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_07",
+            "queries": [
+              {
+                "name": "filter_cat_nutr_nutrient",
+                "query": {
+                  "datasetName": "cat_nutr",
+                  "fields": [
+                    {
+                      "name": "nutrient",
+                      "expression": "`nutrient`"
+                    },
+                    {
+                      "name": "nutrient_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "nutrient",
+                    "displayName": "Нутрієнт",
+                    "queryName": "filter_cat_nutr_nutrient"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Нутрієнт"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "text_08",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Стовпці показують 10-й перцентиль, медіану і 90-й перцентиль на 100 г. Що довший розрив між p10 і p90, то більше вибір конкретного продукту змінює склад."
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 17,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_09",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat_nutr",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(value)",
+                      "expression": "SUM(`value`)"
+                    },
+                    {
+                      "name": "stat",
+                      "expression": "`stat`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(value)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "г на 100 г"
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Група"
+                },
+                "color": {
+                  "fieldName": "stat",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Показник"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Розкид нутрієнта всередині груп, г на 100 г"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 14
+          }
+        },
+        {
+          "widget": {
+            "name": "table_10",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cat",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "n_products",
+                      "expression": "`n_products`"
+                    },
+                    {
+                      "name": "sugars_p50",
+                      "expression": "`sugars_p50`"
+                    },
+                    {
+                      "name": "sugars_iqr",
+                      "expression": "`sugars_iqr`"
+                    },
+                    {
+                      "name": "salt_p50",
+                      "expression": "`salt_p50`"
+                    },
+                    {
+                      "name": "salt_iqr",
+                      "expression": "`salt_iqr`"
+                    },
+                    {
+                      "name": "sat_fat_p50",
+                      "expression": "`sat_fat_p50`"
+                    },
+                    {
+                      "name": "share_ab",
+                      "expression": "`share_ab`"
+                    },
+                    {
+                      "name": "share_de",
+                      "expression": "`share_de`"
+                    },
+                    {
+                      "name": "share_de_with_ab_alt",
+                      "expression": "`share_de_with_ab_alt`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "category",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "category",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Група"
+                  },
+                  {
+                    "fieldName": "n_products",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "n_products",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Продуктів",
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "sugars_p50",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "sugars_p50",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Цукор, медіана",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "sugars_iqr",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "sugars_iqr",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Цукор, IQR",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "salt_p50",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "salt_p50",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Сіль, медіана",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "salt_iqr",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "salt_iqr",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Сіль, IQR",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "sat_fat_p50",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "sat_fat_p50",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Нас. жири, медіана",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "share_ab",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100007,
+                    "title": "share_ab",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Частка A/B",
+                    "numberFormat": "0.0%"
+                  },
+                  {
+                    "fieldName": "share_de",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100008,
+                    "title": "share_de",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Частка D/E",
+                    "numberFormat": "0.0%"
+                  },
+                  {
+                    "fieldName": "share_de_with_ab_alt",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100009,
+                    "title": "share_de_with_ab_alt",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "D/E із заміною A/B",
+                    "numberFormat": "0.0%"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Підсумок по групах"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 33,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "countries",
+      "displayName": "Країни",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "text_11",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Чи залежить склад продуктів від країни?",
+                "Ті самі групи продуктів у 8 країнах. Різниці статистично значущі, але здебільшого слабкі: важливіше, який продукт обрати, ніж де його купувати."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_12",
+            "queries": [
+              {
+                "name": "filter_cell_category",
+                "query": {
+                  "datasetName": "cell",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "filter_tests_category",
+                "query": {
+                  "datasetName": "tests",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "Група продуктів",
+                    "queryName": "filter_cell_category"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "Група продуктів",
+                    "queryName": "filter_tests_category"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Група продуктів"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_13",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "country_ns",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "sum(share)",
+                      "expression": "SUM(`share`)"
+                    },
+                    {
+                      "name": "grade_group",
+                      "expression": "`grade_group`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Країна"
+                },
+                "y": {
+                  "fieldName": "sum(share)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Частка",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "grade_group",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "A або B",
+                        "color": "#038141"
+                      },
+                      {
+                        "value": "D або E",
+                        "color": "#E63E11"
+                      }
+                    ]
+                  },
+                  "displayName": "Nutri-Score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Частка A/B і D/E (середнє по групах)"
+              },
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_14",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "country_alt",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "sum(share_de_with_ab_alt)",
+                      "expression": "SUM(`share_de_with_ab_alt`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Країна"
+                },
+                "y": {
+                  "fieldName": "sum(share_de_with_ab_alt)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Частка D/E із заміною",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Для скількох D/E продуктів є заміна A/B",
+                "showDescription": true,
+                "description": "Майже повністю залежить від розміру асортименту в базі (Спірмен 0,95)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "heatmap_15",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cell",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(sugars_p50)",
+                      "expression": "SUM(`sugars_p50`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Країна"
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Група"
+                },
+                "color": {
+                  "fieldName": "sum(sugars_p50)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Цукор, г"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Медіана цукру, г на 100 г"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 3,
+            "height": 14
+          }
+        },
+        {
+          "widget": {
+            "name": "heatmap_16",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cell",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(share_ab)",
+                      "expression": "SUM(`share_ab`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Країна"
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Група"
+                },
+                "color": {
+                  "fieldName": "sum(share_ab)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Частка A/B",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Частка продуктів A або B"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 12,
+            "width": 3,
+            "height": 14
+          }
+        },
+        {
+          "widget": {
+            "name": "table_17",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "tests",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "n",
+                      "expression": "`n`"
+                    },
+                    {
+                      "name": "cramers_v",
+                      "expression": "`cramers_v`"
+                    },
+                    {
+                      "name": "epsilon2_sugar",
+                      "expression": "`epsilon2_sugar`"
+                    },
+                    {
+                      "name": "chi2_p_adj",
+                      "expression": "`chi2_p_adj`"
+                    },
+                    {
+                      "name": "kruskal_sugar_p_adj",
+                      "expression": "`kruskal_sugar_p_adj`"
+                    },
+                    {
+                      "name": "effect",
+                      "expression": "`effect`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "category",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "category",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Група"
+                  },
+                  {
+                    "fieldName": "n",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "n",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Продуктів",
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "cramers_v",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "cramers_v",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "V Крамера (Nutri-Score)",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "epsilon2_sugar",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "epsilon2_sugar",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "ε² (цукор)",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "chi2_p_adj",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "chi2_p_adj",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "p χ² (BH)",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "kruskal_sugar_p_adj",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "kruskal_sugar_p_adj",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "p Краскела–Волліса (BH)",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "effect",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "effect",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Сила ефекту"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Наскільки сильно країна впливає на склад",
+                "showDescription": true,
+                "description": "V < 0,1 і ε² < 0,01 — різниця практично несуттєва"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "recommender",
+      "displayName": "Рекомендатор",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "text_18",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Чи можна автоматично знайти здоровішу заміну?",
+                "Заміна: та сама країна й вузька категорія, кращий Nutri-Score або той самий Nutri-Score і нижча NOVA, схожість назви, категорії та складу (cosine) ≥ 0,80. Ембедінги: paraphrase-multilingual-MiniLM-L12-v2."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_19",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(n_recommendations)",
+                      "expression": "SUM(`n_recommendations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(n_recommendations)",
+                  "displayName": "Рекомендацій"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Рекомендацій"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_20",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(coverage_catalog)",
+                      "expression": "SUM(`coverage_catalog`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(coverage_catalog)",
+                  "displayName": "Продуктів із заміною (весь каталог)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Продуктів із заміною (весь каталог)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter_21",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_kpi",
+                  "fields": [
+                    {
+                      "name": "sum(mean_nutriscore_gain)",
+                      "expression": "SUM(`mean_nutriscore_gain`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(mean_nutriscore_gain)",
+                  "displayName": "Середнє покращення Nutri-Score, класів"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Середнє покращення Nutri-Score, класів",
+                "showDescription": true,
+                "description": "Для першої рекомендації"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_22",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_cat",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(coverage)",
+                      "expression": "SUM(`coverage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(coverage)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Покриття",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Група"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Частка продуктів, які отримали заміну"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 12
+          }
+        },
+        {
+          "widget": {
+            "name": "heatmap_23",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_transition",
+                  "fields": [
+                    {
+                      "name": "recommended_nutriscore",
+                      "expression": "`recommended_nutriscore`"
+                    },
+                    {
+                      "name": "source_nutriscore",
+                      "expression": "`source_nutriscore`"
+                    },
+                    {
+                      "name": "sum(n)",
+                      "expression": "SUM(`n`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "recommended_nutriscore",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Після"
+                },
+                "y": {
+                  "fieldName": "source_nutriscore",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "До"
+                },
+                "color": {
+                  "fieldName": "sum(n)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Пар"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Nutri-Score до і після заміни"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "bar_24",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_reason",
+                  "fields": [
+                    {
+                      "name": "reason",
+                      "expression": "`reason`"
+                    },
+                    {
+                      "name": "sum(n)",
+                      "expression": "SUM(`n`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "reason",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Причина"
+                },
+                "y": {
+                  "fieldName": "sum(n)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Продуктів"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Чому продукт кращий (перша рекомендація)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 12,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_25",
+            "queries": [
+              {
+                "name": "filter_rec_examples_country",
+                "query": {
+                  "datasetName": "rec_examples",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "country_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "country",
+                    "displayName": "Країна",
+                    "queryName": "filter_rec_examples_country"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Країна"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_26",
+            "queries": [
+              {
+                "name": "filter_rec_examples_category",
+                "query": {
+                  "datasetName": "rec_examples",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "Група",
+                    "queryName": "filter_rec_examples_category"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Група"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 17,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "table_27",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "rec_examples",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    },
+                    {
+                      "name": "source_brand",
+                      "expression": "`source_brand`"
+                    },
+                    {
+                      "name": "source_nutriscore",
+                      "expression": "`source_nutriscore`"
+                    },
+                    {
+                      "name": "source_sugars_100g",
+                      "expression": "`source_sugars_100g`"
+                    },
+                    {
+                      "name": "recommended_name",
+                      "expression": "`recommended_name`"
+                    },
+                    {
+                      "name": "recommended_brand",
+                      "expression": "`recommended_brand`"
+                    },
+                    {
+                      "name": "recommended_nutriscore",
+                      "expression": "`recommended_nutriscore`"
+                    },
+                    {
+                      "name": "recommended_sugars_100g",
+                      "expression": "`recommended_sugars_100g`"
+                    },
+                    {
+                      "name": "cosine_similarity",
+                      "expression": "`cosine_similarity`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "country",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "title": "country",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Країна"
+                  },
+                  {
+                    "fieldName": "category",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100001,
+                    "title": "category",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Група"
+                  },
+                  {
+                    "fieldName": "source_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100002,
+                    "title": "source_name",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Замість"
+                  },
+                  {
+                    "fieldName": "source_brand",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100003,
+                    "title": "source_brand",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Бренд"
+                  },
+                  {
+                    "fieldName": "source_nutriscore",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100004,
+                    "title": "source_nutriscore",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "NS"
+                  },
+                  {
+                    "fieldName": "source_sugars_100g",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "title": "source_sugars_100g",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Цукор, г",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "recommended_name",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100006,
+                    "title": "recommended_name",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Спробуйте"
+                  },
+                  {
+                    "fieldName": "recommended_brand",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100007,
+                    "title": "recommended_brand",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Бренд "
+                  },
+                  {
+                    "fieldName": "recommended_nutriscore",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100008,
+                    "title": "recommended_nutriscore",
+                    "allowSearch": true,
+                    "alignContent": "left",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "NS "
+                  },
+                  {
+                    "fieldName": "recommended_sugars_100g",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100009,
+                    "title": "recommended_sugars_100g",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Цукор, г ",
+                    "numberFormat": "0.000"
+                  },
+                  {
+                    "fieldName": "cosine_similarity",
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100010,
+                    "title": "cosine_similarity",
+                    "allowSearch": false,
+                    "alignContent": "right",
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "displayName": "Схожість",
+                    "numberFormat": "0.000"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Приклади сильних замін",
+                "showDescription": true,
+                "description": "Покращення Nutri-Score щонайменше на 2 класи і схожість ≥ 0,90"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 12
+          }
+        },
+        {
+          "widget": {
+            "name": "text_28",
+            "multilineTextboxSpec": {
+              "lines": [
+                "**Обмеження.** У відкладеній вибірці з 30 перших рекомендацій 15 замін оцінено як доречні, 12 як сумнівні й 3 як недоречні. Схожість тексту не гарантує той самий смак, формат чи властивості (наприклад, «без глютену»)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 31,
+            "width": 6,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ]
+}
