@@ -1,11 +1,12 @@
 # Better Choice: A Healthier Food Recommender
 
-**Big Data Final Project · Track 1 (Data Engineering, Analytics & ML) · UCU**
+**Big Data Final Project. Track 1 (Data Engineering, Analytics & ML)**
+
 **Team SOVM:** Mariia Krasniukevych, Sofia Trush, Viktoriia Khimiak, Olga Kaplysh
 
-📊 **Presentation:** https://canva.link/qzwgm1ich8s4x14
+**Presentation:** https://canva.link/qzwgm1ich8s4x14
 
-> For any packaged food product, find a **similar but healthier** alternative that is **sold in the same country**: “instead of this, try that”.
+_For any packaged food product, find a **similar but healthier** alternative that is **sold in the same country**: “instead of this, try that”._
 
 
 ## Contents
