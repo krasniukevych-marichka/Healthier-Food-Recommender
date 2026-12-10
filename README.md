@@ -210,10 +210,10 @@ No secrets or API keys are stored in the repository; the app reads its warehouse
 
 | Member | Contribution |
 |---|---|
-| [name] | EDA, bronze, daily deltas, silver, job |
+| Mariia Krasniukevych | EDA, bronze, daily deltas, silver, job |
 | Sofia Trush | Gold layer, analysis (questions 1 and 2) |
-| [name] | Recommender (question 3), MLflow |
-| [name] | Dashboard and app |
+| Viktoriia Khimiak | Recommender (question 3), MLflow |
+| Olga Kaplysh | Dashboard and app |
 
 ## 13. Use of AI assistants
 
@@ -221,7 +221,6 @@ In line with the course rules, we disclose how AI assistants were used. All resu
 
 - **Claude:** help with writing code, with drafting presentation slides and this README.
 - **Recommender evaluation:** the held-out check of 30 recommendations was AI-assisted, as stated in `07_recommender` and in the limitations.
-- [Other team members: add the tools you used and what for.]
 
 ## 14. References and data sources
 
